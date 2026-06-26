@@ -1,0 +1,159 @@
+{% load static %}
+
+<head>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="{% static 'exp_tracker/css/style.css' %}">
+</head>
+
+{% block content %}
+
+<body>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Get a reference to the long_term checkbox and the fields to toggle
+            var longTermCheckbox = $('#id_long_term');
+            var longTermFields = $('#interest_rate, #end_date');
+
+            // Initially hide the long_term fields
+            longTermFields.hide();
+
+            // Toggle the long_term fields based on checkbox selection
+            longTermCheckbox.on('change', function () {
+                if (longTermCheckbox.is(':checked')) {
+                    longTermFields.show();
+                } else {
+                    longTermFields.hide();
+                }
+            });
+        });
+    </script>
+
+    <div class="top-nav">
+        <a href="{% url 'home' %}" class="nav-btn back-btn">
+            ← Home
+        </a>
+
+        <a href="{% url 'logout' %}" class="nav-btn logout-btn">
+            Logout
+        </a>
+    </div>
+
+    <div class="main">
+        <div class="logo-section">
+            <div class="img">
+                <img src="{% static 'exp_tracker/images/logo.png' %}" alt="Trackr Logo"
+                    style="max-height: 150px; width: auto; object-fit: contain;">
+            </div>
+        </div>
+
+        <div class="main-1" style="margin-top: 30px;">
+            <div class="graph">
+                <div class="bar-chart">
+                    <h2>Monthly Expenses Bar Chart</h2>
+                    <!-- <div class="plotly-chart" id="plotly-chart"></div> -->
+                    <div id="plotly-chart" style="width:100%; height:350px;"></div>
+                </div>
+            </div>
+
+            <div class="expense">
+                <h2>Expense List</h2>
+
+                <div class="expenses">
+                    {% for year_month, liabilities in expense_data.items %}
+                    <div class="month">
+                        <h3> Month: {{ year_month }}</h3>
+
+                        {% for liability in liabilities %}
+                        <div class="incomee">
+                            <div class="idhar">
+                                <h2>{{ liability.name }}</h2>
+                                {% if liability.long_term %}
+                                <span class="date"> Date From: {{ liability.date }} <br>To: {{ liability.end_date
+                                    }}</span>
+                                {% else %}
+                                <span class="date"> Date: {{ liability.date }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="udhar">
+                                <h2>${{ liability.amount }}</h2>
+                            </div>
+                        </div>
+                        <br>
+                        {% endfor %}
+                    </div>
+                    {% empty %}
+                    <div style="padding: 20px; text-align: center; opacity: 0.6;">
+                        No expenses logged yet.
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="lower">
+            <div class="income">
+                <h2>Add Long Term Liability or Daily Expense</h2>
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.long_term.label_tag }}
+                    {{ form.long_term }}
+                    <br> <br>
+                    {{ form.name.label_tag }}
+                    {{ form.name }}
+                    {{ form.amount.label_tag }}
+                    {{ form.amount }}
+                    <br> <br>
+                    {{ form.date.label_tag }}
+                    {{ form.date }}
+                    <br> <br>
+
+                    <div id="end_date">
+                        {{ form.end_date.label_tag }}
+                        {{ form.end_date }}
+                    </div>
+                    <br>
+                    <div id="interest_rate">
+                        {{ form.interest_rate.label_tag }}
+                        {{ form.interest_rate }}
+                    </div>
+                    <br>
+                    <button type="submit" class="btn btn-success">Add Liability</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <script id="graph-data-json" type="application/json">
+        {% if graph_data %}{{ graph_data|safe }}{% else %}null{% endif %}
+    </script>
+
+    <script>
+        const rawData = document
+            .getElementById('graph-data-json')
+            .textContent
+            .trim();
+
+        const graphData =
+            rawData !== "null"
+                ? JSON.parse(rawData)
+                : null;
+
+        if (graphData) {
+            Plotly.newPlot(
+                "plotly-chart",
+                graphData.data,
+                graphData.layout,
+                {
+                    responsive: true,
+                    displayModeBar: false
+                }
+            );
+        }
+    </script>
+
+</body>
+
+{% endblock %}

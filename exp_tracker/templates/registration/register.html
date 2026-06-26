@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <link rel="stylesheet" type="text/css" href="{% static 'exp_tracker/css/login_styles.css' %}">
+</head>
+
+<body>
+    <form method="post">
+        {% csrf_token %}
+        <div class="container">
+            <div class="blur-background"></div>
+            <div class="form-container">
+                <div class="form">
+                    <h2 style="text-align: center;"> Sign Up</h2>
+
+                    {% if form.errors %}
+                    <div style="color: red; font-size: 14px; margin-bottom: 10px;">
+                        {{ form.errors }}
+                    </div>
+                    {% endif %}
+
+                    {% for field in form %}
+                    <div class="form-field-wrapper" style="margin-bottom: 10px; text-align: left;">
+                        {{ field.label_tag }}<br>
+                        {{ field }}
+                        {% if field.help_text %}
+                        <small style="display: block; color: gray; font-size: 11px;">{{ field.help_text }}</small>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <br>
+                <div class="button-container">
+                    <button class="btn btn-primary" type="submit">Register</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</body>
+
+</html>
